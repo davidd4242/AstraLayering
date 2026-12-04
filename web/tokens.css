@@ -1,0 +1,101 @@
+/*
+ * Shared design tokens for both workbenches (制作工作台 and 角色工作台).
+ * One accent, one neutral scale, four status colours, one type scale.
+ * Text colours meet WCAG AA (4.5:1) on their theme's surfaces.
+ * Light is the default; <html data-theme="dark"> switches to dark.
+ */
+:root {
+  /* Neutrals, 0 = page background, 9 = strongest text. */
+  --n-0: #f5f7f8;
+  --n-1: #ffffff;
+  --n-2: #f8fafb;
+  --n-3: #eef2f4;
+  --n-4: #e1e8eb;
+  --n-5: #c9d3d8;
+  --n-6: #8696a0;
+  --n-7: #56666f; /* secondary text: 5.96:1 on white */
+  --n-8: #3a4c55;
+  --n-9: #243b45; /* body text: 11.7:1 on white */
+
+  --accent: #177e73;
+  --accent-strong: #11665d;
+  --accent-soft: #eaf5f1;
+  --accent-ink: #ffffff;
+
+  /* Status: running, done, failed, waiting. Text-safe on white. */
+  --status-running: #1769aa;
+  --status-done: #1c7a4c;
+  --status-failed: #c0392b;
+  --status-waiting: #8a6212;
+  --status-running-soft: #e8f1fa;
+  --status-done-soft: #e7f5ee;
+  --status-failed-soft: #fdeceb;
+  --status-waiting-soft: #fbf3e1;
+
+  --bg: var(--n-0);
+  --surface: var(--n-1);
+  --surface-soft: var(--n-2);
+  --surface-sunken: var(--n-3);
+  --line: var(--n-4);
+  --line-strong: var(--n-5);
+  --ink: var(--n-9);
+  --text-muted: var(--n-7);
+  --text-faint: var(--n-6); /* icons and decoration only, never body text */
+
+  /* Type scale. 12px is the smallest text anywhere. */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --font-sans: Inter, "Noto Sans CJK SC", "Noto Sans SC", "Microsoft Yahei", system-ui, sans-serif;
+
+  /* Spacing on a 4px grid. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgb(16 40 48 / 8%), 0 1px 3px rgb(16 40 48 / 6%);
+  --shadow-lg: 0 12px 32px rgb(16 40 48 / 16%), 0 2px 6px rgb(16 40 48 / 8%);
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --n-0: #1d2024;
+  --n-1: #24272e;
+  --n-2: #2a2e35;
+  --n-3: #30343d;
+  --n-4: #3a3f49;
+  --n-5: #4a505c;
+  --n-6: #7d8593;
+  --n-7: #a6adba; /* secondary text: 6.6:1 on #24272e */
+  --n-8: #c6ccd6;
+  --n-9: #e1e5ec;
+
+  --accent: #4fc2b0;
+  --accent-strong: #7dd8c9;
+  --accent-soft: #1f3f3b;
+  --accent-ink: #0f2a26;
+
+  --status-running: #6eb3f0;
+  --status-done: #5fcf8f;
+  --status-failed: #ff8a7e;
+  --status-waiting: #e8b84f;
+  --status-running-soft: #1d3247;
+  --status-done-soft: #1d3a2b;
+  --status-failed-soft: #45231f;
+  --status-waiting-soft: #3d321a;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 45%);
+
+  color-scheme: dark;
+}
