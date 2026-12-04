@@ -8,6 +8,8 @@
       "edit_groups",
       "edit_occlusion",
       "prepare_part_reference",
+      "match_part_colors",
+      "check_part_colors",
       "upscale_image",
       "krita",
       "imagegen"
@@ -20,6 +22,7 @@
     ],
     "tools": [
       "annotate_review_regions",
+      "check_part_colors",
       "krita"
     ],
     "repair": {

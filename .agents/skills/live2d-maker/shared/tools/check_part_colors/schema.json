@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "part_id": {"type": "string", "description": "当前分组中的完整部件 ID"},
+    "image_path": {"type": "string", "description": "本部件已配准、与原图同尺寸的整张画布 PNG（透明背景，仅含本部件）"}
+  },
+  "required": ["part_id", "image_path"]
+}

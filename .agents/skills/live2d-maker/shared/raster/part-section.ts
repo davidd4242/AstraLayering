@@ -11,6 +11,7 @@ import { copyDelivery } from './passthrough.ts';
 import { partSteps } from '../step-paths.js';
 import { createPartReferenceTool } from '../tools/prepare_part_reference/index.ts';
 import { createUpscaleImageTool } from '../tools/upscale_image/index.ts';
+import { createCheckPartColorsTool, createMatchPartColorsTool } from '../tools/match_part_colors/index.ts';
 
 type PartRasterDefinition = {
   id: Extract<SectionId, 'raster-layering' | 'clothing-raster-layering'>;
@@ -27,12 +28,21 @@ export function partRasterSection<T extends PartRasterDefinition>(definition: T)
     inputDirectories: input => [input.directory],
     // occlusion is the last part step.
     upstreamStep: input => ({ id: `${definition.inputSection}/${partSteps.occlusion}`, directory: join(input.directory, partSteps.occlusion) }),
-    tools: (output, input, step, phase) => step.id === 'step01' && phase.startsWith('review-')
-      ? [createReviewAnnotationTool(dirname(output), dirname(dirname(output)), join(output, 'review-evidence'))]
-      : step.id === 'step01' && (phase === 'draw' || phase.startsWith('repair-'))
-        ? [...createStructureTools(input), createPartReferenceTool(input,
-          join(input.directory, partReferenceFile(definition.inputSection))),
-          createUpscaleImageTool()] : [],
+    tools: (output, input, step, phase) => {
+      if (step.id !== 'step01') return [];
+      const sourceImage = join(input.directory, partReferenceFile(definition.inputSection));
+      // Measured colour checks against the original, per part.
+      const colors = { input, sourceImage, output };
+      if (phase.startsWith('review-')) {
+        return [createReviewAnnotationTool(dirname(output), dirname(dirname(output)), join(output, 'review-evidence')),
+          createCheckPartColorsTool(colors)];
+      }
+      if (phase === 'draw' || phase.startsWith('repair-')) {
+        return [...createStructureTools(input), createPartReferenceTool(input, sourceImage), createUpscaleImageTool(),
+          createMatchPartColorsTool(colors), createCheckPartColorsTool(colors)];
+      }
+      return [];
+    },
     deliveryWarnings: async (input, step) => {
       if (step.id !== 'step01') return [];
       try { await validateRasterStructure(input); return []; }
