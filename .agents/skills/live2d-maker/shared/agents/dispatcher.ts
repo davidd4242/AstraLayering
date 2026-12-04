@@ -263,7 +263,7 @@ export class AgentDispatcher {
           const paths = executionPaths(original, this.options.cwd!);
           const image = original.step && selected.harness !== 'codex' ? imageGenerationTool(settings, original.step,
             join(paths.workspace, 'generated', randomUUID()),
-            this.options.imageNormalization) : undefined;
+            this.options.imageNormalization, join(paths.workspace, 'generated', 'lineage')) : undefined;
           if (image) {
             const execute = image.execute;
             // The tool reports the absolute savedPath it wrote.

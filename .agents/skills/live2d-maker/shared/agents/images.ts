@@ -1,6 +1,6 @@
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import type { WorkflowEnvironment } from '../codex/environment.ts';
 import type { FunctionTool } from '../codex/function-tools.ts';
@@ -25,8 +25,19 @@ export function validateImageSelection(settings: WorkflowEnvironment, step: Agen
   }
 }
 
+// Each pass of an image through a generator re-synthesises it and adds a little
+// grain; chained edits (a result fed back in, again and again) pile that up.
+// Results are recorded by content hash so the tool can see how many passes an
+// input has had. A fresh generation from references is generation 1, one edit
+// of it is generation 2; deeper chains are refused before the paid request.
+export const maxImageGeneration = 2;
+const contentHash = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+async function imageGeneration(lineage: string, bytes: Buffer): Promise<number> {
+  try { return Number(await readFile(join(lineage, contentHash(bytes)), 'utf8')) || 0; } catch { return 0; }
+}
+
 export function imageGenerationTool(settings: WorkflowEnvironment, step: AgentStep, output: string,
-  normalization: ImageProcessingOptions = {}): FunctionTool | undefined {
+  normalization: ImageProcessingOptions = {}, lineage = join(output, 'lineage')): FunctionTool | undefined {
   if (!agentImageGeneration(step)) return;
   const model = settings.stepImages[step];
   if (!model || model === 'codex-native') return;
@@ -46,9 +57,14 @@ export function imageGenerationTool(settings: WorkflowEnvironment, step: AgentSt
       // Paths are checked before the paid generation call.
       const savedPath = args.output_path === undefined ? join(output, 'images', `${randomUUID()}.png`) : imagePath(args.output_path as string, 'output_path');
       const inputs = [];
+      let generation = 0;
       for (const path of args.input_images as string[]) {
         const actual = await realpath(imagePath(path, 'input_images 中的路径'));
         const bytes = await readFile(actual), meta = await sharp(bytes).metadata();
+        const passes = await imageGeneration(lineage, bytes);
+        if (passes >= maxImageGeneration) throw new Error(`input_images 中的 ${path} 已经是第 ${passes} 代生图结果，再拿去生成会一代代累积噪点和颗粒。`
+          + '请回到 prepare_part_reference 给出的原图参考重新生成，或在 Krita 里局部修画。');
+        generation = Math.max(generation, passes);
         inputs.push({ bytes, mime: meta.format === 'jpeg' ? 'image/jpeg' : meta.format === 'webp' ? 'image/webp' : 'image/png' });
       }
       const png = await generateImage(api, model, step === 'shadow_maps' ? { ...args, background: 'opaque' } as ImageArguments : args as ImageArguments, inputs, signal,
@@ -56,8 +72,10 @@ export function imageGenerationTool(settings: WorkflowEnvironment, step: AgentSt
       const meta = await sharp(png).metadata();
       await mkdir(dirname(savedPath), { recursive: true });
       await writeFile(savedPath, png, { mode: 0o600 });
+      await mkdir(lineage, { recursive: true });
+      await writeFile(join(lineage, contentHash(png)), String(generation + 1), { mode: 0o600 });
       return { success: true, contentItems: [{ type: 'inputText', text: JSON.stringify({ savedPath, model,
-        width: meta.width, height: meta.height, hasAlpha: meta.hasAlpha }) }] };
+        width: meta.width, height: meta.height, hasAlpha: meta.hasAlpha, generation: generation + 1 }) }] };
     },
   };
 }
