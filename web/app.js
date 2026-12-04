@@ -517,12 +517,27 @@ function kritaBadge(index) {
  const detail=krita.state==='running'?`Krita ${esc(krita.version)} · pid ${esc(krita.pid)} · 启动于 ${time(krita.startedAt)}`:'已占名额，Krita 尚未启动或正在重启';
  return `<span class="krita-badge ${krita.state==='running'?'running':'reserved'}" title="${detail}${usage?' · '+usage:''}">${krita.state==='running'?'正在使用 Krita':'已占用 Krita 名额'}${count}</span>`;
 }
+// Left column of the flow preview: stage pills, then every image of the selected stage as a large thumbnail.
+function thumbRail() {
+ if(state.thumbsClosed)return `<aside class="thumb-rail closed" aria-label="产物缩图"><button class="icon-button thumb-toggle" data-action="toggle-thumbs" aria-expanded="false" title="展开缩图栏">${icon('image')}</button></aside>`;
+ const all=nodes=>nodes.flatMap(node=>[node,...all(node.children||[])]);
+ const seen=new Set(),thumbs=[];
+ for(const step of all(sectionSteps[state.stage]||[]))for(const item of available(stepArtifacts[state.stage]?rasterItems(state.stage,step.id):[])){
+  if(item.kind!=='image'||seen.has(item.path))continue;
+  seen.add(item.path);
+  const key=item.reviewIndex===undefined?item.path:`${item.path}#${item.reviewMode}-${item.reviewIndex}`;
+  assetLookup.set(key,item);
+  thumbs.push(`<button class="thumb ${state.inspect&&state.asset?.path===item.path?'selected':''}" data-asset="${esc(key)}" data-asset-stage="${state.stage}" data-asset-step="${esc(step.id)}" title="${esc(item.path)}"><img loading="lazy" ${/\.svg$/i.test(item.path)?'data-svg-artifact':''} src="${artifact(item.path,true)}" alt="${esc(item.label)}"><span>${esc(item.label)}</span></button>`);
+ }
+ const pills=runnableStages.map(stage=>{const index=stages.indexOf(stage),status=observedDisplayStatus(index,stage.status);return `<button class="stage-pill ${status} ${index===state.stage?'active':''}" data-stage="${index}" aria-pressed="${index===state.stage}">${esc(stage.name)}</button>`;}).join('');
+ return `<aside class="thumb-rail" aria-label="产物缩图"><div class="thumb-rail-head"><b>${esc(stages[state.stage].name)}</b><small>${thumbs.length} 张图</small><button class="icon-button thumb-toggle" data-action="toggle-thumbs" aria-expanded="true" title="收起缩图栏">${icon('close')}</button></div><nav class="stage-pills" aria-label="切换阶段">${pills}</nav><div class="thumb-list">${thumbs.join('')||'<p class="thumb-empty">这个阶段还没有图片产物</p>'}</div></aside>`;
+}
 function graph() {
  if(!state.name)return '<section class="empty-workspace"><h2>尚未选择任务</h2><button class="button" data-page="project">选择任务</button></section>';
  const cards=indexes=>indexes.map(flowCard).join('');
  const lanes=flowLanes.map((lane,i)=>({...lane,html:cards(lane.stages),i})).filter(lane=>lane.html),merge=cards(mergeStages);
  const switcher=lanes.length>1?`<nav class="lane-switch" aria-label="切换关注的管线">${lanes.map(lane=>`<button data-lane="${lane.i}" class="${state.lane===lane.i?'active':''}" aria-label="查看${lane.name}" aria-pressed="${state.lane===lane.i}" title="${lane.name}"><span></span><small>${lane.name}</small></button>`).join('')}</nav>`:'';
- return `<section class="workflow-shell"><div class="flow-area"><div class="flow-toolbar"><button class="button preview-back" data-page="project">${icon('branch')}执行控制</button><span>${esc(state.name)} · ${data.run?esc(stages.find(stage=>stage.id===data.run.from)?.name)+' → '+esc(stages.find(stage=>stage.id===data.run.to)?.name):'已有产物'}</span><div class="flow-legend">${Object.keys(statusNames).map(status=>`<span>${statusMark(status)}${statusNames[status]}</span>`).join('')}</div><div class="canvas-tools"><button data-action="zoom-out" aria-label="缩小画布">−</button><button data-action="zoom-reset" id="zoom-label">100%</button><button data-action="zoom-in" aria-label="放大画布">＋</button><button data-action="zoom-fit">适合高度</button></div>${!data.runnerAlive&&!data.lockHeld?'<button class="button" data-action="run-options">执行参数</button>':''}${stepToolbar()}</div>
+ return `<section class="workflow-shell">${thumbRail()}<div class="flow-area"><div class="flow-toolbar"><button class="button preview-back" data-page="project">${icon('branch')}执行控制</button><span>${esc(state.name)} · ${data.run?esc(stages.find(stage=>stage.id===data.run.from)?.name)+' → '+esc(stages.find(stage=>stage.id===data.run.to)?.name):'已有产物'}</span><div class="flow-legend">${Object.keys(statusNames).map(status=>`<span>${statusMark(status)}${statusNames[status]}</span>`).join('')}</div><div class="canvas-tools"><button data-action="zoom-out" aria-label="缩小画布">−</button><button data-action="zoom-reset" id="zoom-label">100%</button><button data-action="zoom-in" aria-label="放大画布">＋</button><button data-action="zoom-fit">适合高度</button></div>${!data.runnerAlive&&!data.lockHeld?'<button class="button" data-action="run-options">执行参数</button>':''}${stepToolbar()}</div>
  ${preparationPanel()}<div class="flow-scroll" tabindex="0" aria-label="完整流程画布：横向滚动或拖动浏览，上下拖动或 Ctrl/⌘ + 滚轮切换人物线与衣服线"><div class="flow-size" data-flow-layout><div class="flow-world preview-world" data-flow-layout><svg class="flow-connectors" aria-hidden="true"></svg><div class="flow-input">${data.original?`<a href="${artifact(data.original)}" target="_blank" rel="noopener"><img src="${artifact(data.original)}" alt="原始输入图"></a>`:icon('image')}<span><b>输入角色图</b><small>original → standard</small></span></div><div class="flow-grid"><div class="flow-lanes">${lanes.map(lane=>`<div class="flow-lane" data-lane-row="${lane.i}">${lane.html}</div>`).join('')}</div>${merge?`<div class="flow-merge" style="margin-top:${state.mergeShift}px">${merge}</div>`:''}</div></div></div></div>${switcher}
  <footer class="flow-footnote">人物分块准备完成后，人物线与衣服线并行，在穿戴组装合流 · 滚轮或左右拖动横向浏览 · 上下拖动、上下滑动或 Ctrl/⌘ + 滚轮切换两条线 · 点击产物放大查看</footer></div>${state.inspect?inspector():''}</section>`;
 }
@@ -1015,6 +1030,7 @@ function bind() {
   else if(action==='history')showHistory();
   else if(action==='dismiss-update'){try{localStorage.setItem(dismissedKey,appVersion.latest);}catch{}render();}
   else if(action==='close-inspector'){state.inspect=false;render();}
+  else if(action==='toggle-thumbs'){state.thumbsClosed=!state.thumbsClosed;render();}
   else if(action==='zoom-in')zoomCanvas(state.zoom+.1);
   else if(action==='zoom-out')zoomCanvas(state.zoom-.1);
   else if(action==='zoom-reset')zoomCanvas(1);
