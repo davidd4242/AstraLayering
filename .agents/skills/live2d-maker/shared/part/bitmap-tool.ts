@@ -6,6 +6,11 @@ import sharp from 'sharp';
 import type { FunctionTool } from '../codex/function-tools.ts';
 import { fromTaskPath, taskRootOf, toAgentPath } from '../task-paths.ts';
 
+// A whole image without a crop is shown at most this long on its long edge.
+// Full-size 4K images cost the most tokens and stay in long sessions; for
+// detail the agent asks for a crop, which is never shrunk.
+export const fullViewLongEdge = 2048;
+
 export function createBitmapTool(directory: string, observationDirectory: string): FunctionTool {
   return {
     ...toolDefinition('view_bitmap'),
@@ -26,7 +31,9 @@ export function createBitmapTool(directory: string, observationDirectory: string
       }
       const [left, top, cropWidth, cropHeight] = crop as number[];
       if (left + cropWidth > width || top + cropHeight > height) throw new Error('裁剪选框超出原图范围');
-      const outputWidth = Math.round(cropWidth * scale), outputHeight = Math.round(cropHeight * scale);
+      const fit = args.crop === undefined && args.scale === undefined
+        ? Math.min(1, fullViewLongEdge / Math.max(cropWidth, cropHeight)) : 1;
+      const outputWidth = Math.max(1, Math.round(cropWidth * scale * fit)), outputHeight = Math.max(1, Math.round(cropHeight * scale * fit));
       if (outputWidth * outputHeight > 16_000_000) throw new Error('预览过大，请缩小选框或 scale');
       signal.throwIfAborted();
       const normalized = await sharp(bytes, { limitInputPixels: 100_000_000 }).autoOrient().png().toBuffer();
@@ -39,7 +46,8 @@ export function createBitmapTool(directory: string, observationDirectory: string
       const savedPath = join(destination, `${randomUUID()}.png`);
       await writeFile(savedPath, data);
       return { success: true, contentItems: [
-        { type: 'inputText', text: JSON.stringify({ path: await toAgentPath(root, source), source: { width, height }, crop, scale,
+        { type: 'inputText', text: JSON.stringify({ path: await toAgentPath(root, source), source: { width, height }, crop, scale: scale * fit,
+          ...(fit < 1 ? { downscaled: `全图已缩到长边 ${fullViewLongEdge} 像素；看细节请传 crop` } : {}),
           width: outputWidth, height: outputHeight, savedPath: await toAgentPath(root, savedPath) }) },
         { type: 'inputImage', imageUrl: `data:image/png;base64,${data.toString('base64')}` },
       ] };

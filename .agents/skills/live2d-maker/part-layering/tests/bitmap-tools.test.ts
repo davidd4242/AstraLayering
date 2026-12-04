@@ -90,3 +90,18 @@ test('外部参考、相邻文件及符号链接均可按需查看，原图保�
   await symlink(external.directory, join(f.directory, 'outside'), process.platform === 'win32' ? 'junction' : 'dir');
   for (const path of [other, 'outside/other.png']) assert.equal((await allowed.execute({ path }, signal)).success, true);
 });
+
+test('全图查看长边超过 2048 时等比缩小，局部选框保持原尺寸', async t => {
+  const f = await fixture(t);
+  const path = join(f.directory, 'references', 'large.png');
+  await sharp({ create: { width: 4096, height: 1024, channels: 3, background: '#336699' } }).png().toFile(path);
+  const full = await f.view.execute({ path }, signal);
+  const meta = text(full);
+  assert.deepEqual([meta.width, meta.height], [2048, 512]);
+  assert.equal(meta.scale, 0.5);
+  assert.match(meta.downscaled, /crop/);
+  const info = await sharp(bitmap(full)).metadata();
+  assert.deepEqual([info.width, info.height], [2048, 512]);
+  const crop = text(await f.view.execute({ path, crop: [0, 0, 3000, 1000] }, signal));
+  assert.deepEqual([crop.width, crop.height, crop.scale, crop.downscaled], [3000, 1000, 1, undefined]);
+});
