@@ -98,11 +98,14 @@ export function createPartReferenceTool(input: PartLayeringInput, sourceImage: s
       const raw = { width, height, channels: 3 as const };
       const border = { left, top, right: referenceCanvas.width - left - placement.width,
         bottom: referenceCanvas.height - top - placement.height };
-      const frame = (pixels: Buffer, background: string) => sharp(pixels, { raw }).extract(bounds)
-        .resize(placement.width, placement.height, { fit: 'fill', kernel: 'nearest' })
+      // The control map keeps pure colours (nearest). The reference is resampled
+      // smoothly: nearest here duplicated about 3% of rows and columns, stair
+      // steps the generator can copy as jagged texture.
+      const frame = (pixels: Buffer, background: string, kernel: 'nearest' | 'mitchell') => sharp(pixels, { raw }).extract(bounds)
+        .resize(placement.width, placement.height, { fit: 'fill', kernel })
         .extend({ ...border, background }).png().toBuffer();
       const [referencePng, controlPng] = await Promise.all([
-        frame(reference, '#808080'), frame(shape, '#00ff00'),
+        frame(reference, '#808080', 'mitchell'), frame(shape, '#00ff00', 'nearest'),
       ]);
       signal.throwIfAborted();
       const referencePath = join(output, 'reference.png'), controlPath = join(output, 'control.png');

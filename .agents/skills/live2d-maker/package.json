@@ -23,7 +23,8 @@
     "shadow": "node shadow/run.ts",
     "nine-axis": "node nine-axis/run.ts",
     "body-nine-axis": "node body-nine-axis/run.ts",
-    "usage": "node scripts/token-usage.ts"
+    "usage": "node scripts/token-usage.ts",
+    "noise": "node scripts/image-noise.ts"
   },
   "dependencies": {
     "@openai/codex-sdk": "0.170.0",
