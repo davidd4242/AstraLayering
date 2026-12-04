@@ -5,30 +5,33 @@
  * Light is the default; <html data-theme="dark"> switches to dark.
  */
 :root {
-  /* Neutrals, 0 = page background, 9 = strongest text. */
-  --n-0: #f5f7f8;
+  /* Neutrals, 0 = page background, 9 = strongest text. Pure greys, no tint. */
+  --n-0: #ffffff;
   --n-1: #ffffff;
-  --n-2: #f8fafb;
-  --n-3: #eef2f4;
-  --n-4: #e1e8eb;
-  --n-5: #c9d3d8;
-  --n-6: #8696a0;
-  --n-7: #56666f; /* secondary text: 5.96:1 on white */
-  --n-8: #3a4c55;
-  --n-9: #243b45; /* body text: 11.7:1 on white */
+  --n-2: #fafafa;
+  --n-3: #f5f5f5;
+  --n-4: #e8e8e8;
+  --n-5: #dcdcdc;
+  --n-6: #9a9a9a;
+  --n-7: #666666; /* secondary text: 5.74:1 on white */
+  --n-8: #404040;
+  --n-9: #171717; /* body text: 17.9:1 on white */
 
-  --accent: #177e73;
-  --accent-strong: #11665d;
-  --accent-soft: #eaf5f1;
-  --accent-ink: #ffffff;
+  /* One bright orange. Text on it is near-black (6.1:1); orange as text uses accent-text. */
+  --accent: #ff6b1a;
+  --accent-strong: #ea580c;
+  --accent-soft: #fff1e6;
+  --accent-line: #fdba8c;
+  --accent-text: #c2410c; /* 5.18:1 on white */
+  --accent-ink: #1a1a1a;
 
   /* Status: running, done, failed, waiting. Text-safe on white. */
-  --status-running: #1769aa;
-  --status-done: #1c7a4c;
+  --status-running: #c2410c;
+  --status-done: #404040;
   --status-failed: #c0392b;
   --status-waiting: #8a6212;
-  --status-running-soft: #e8f1fa;
-  --status-done-soft: #e7f5ee;
+  --status-running-soft: #fff1e6;
+  --status-done-soft: #f5f5f5;
   --status-failed-soft: #fdeceb;
   --status-waiting-soft: #fbf3e1;
 
@@ -62,35 +65,38 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
-  --shadow-sm: 0 1px 2px rgb(16 40 48 / 8%), 0 1px 3px rgb(16 40 48 / 6%);
-  --shadow-lg: 0 12px 32px rgb(16 40 48 / 16%), 0 2px 6px rgb(16 40 48 / 8%);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 8%), 0 1px 3px rgb(0 0 0 / 6%);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 16%), 0 2px 6px rgb(0 0 0 / 8%);
 
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --n-0: #1d2024;
-  --n-1: #24272e;
-  --n-2: #2a2e35;
-  --n-3: #30343d;
-  --n-4: #3a3f49;
-  --n-5: #4a505c;
-  --n-6: #7d8593;
-  --n-7: #a6adba; /* secondary text: 6.6:1 on #24272e */
-  --n-8: #c6ccd6;
-  --n-9: #e1e5ec;
+  /* Neutral dark grey, no tint. */
+  --n-0: #1c1c1c;
+  --n-1: #242424;
+  --n-2: #2a2a2a;
+  --n-3: #303030;
+  --n-4: #333333;
+  --n-5: #474747;
+  --n-6: #7a7a7a;
+  --n-7: #a8a8a8; /* secondary text: 6.5:1 on #242424 */
+  --n-8: #c8c8c8;
+  --n-9: #ededed;
 
-  --accent: #4fc2b0;
-  --accent-strong: #7dd8c9;
-  --accent-soft: #1f3f3b;
-  --accent-ink: #0f2a26;
+  --accent: #ff7a2e;
+  --accent-strong: #ff9a5c;
+  --accent-soft: #3a2618;
+  --accent-line: #7a3a14;
+  --accent-text: #ff9a5c;
+  --accent-ink: #1a1a1a;
 
-  --status-running: #6eb3f0;
-  --status-done: #5fcf8f;
+  --status-running: #ff9a5c;
+  --status-done: #c8c8c8;
   --status-failed: #ff8a7e;
   --status-waiting: #e8b84f;
-  --status-running-soft: #1d3247;
-  --status-done-soft: #1d3a2b;
+  --status-running-soft: #3a2618;
+  --status-done-soft: #2a2a2a;
   --status-failed-soft: #45231f;
   --status-waiting-soft: #3d321a;
 
